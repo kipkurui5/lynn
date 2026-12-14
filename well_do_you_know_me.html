@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kipkurui &amp; Chelimoo: How Well Do You Know Me?</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & VELVET-TWILIGHT ROMANTIC THEME
+       ========================================================================= */
+    :root {
+      --bg-deep: #120714;
+      --bg-plum: #240c29;
+      --bg-berry: #381138;
+      --glass-card: rgba(29, 12, 34, 0.78);
+      --glass-card-strong: rgba(24, 9, 29, 0.92);
+      --border-rose: rgba(255, 168, 198, 0.24);
+      --border-gold: rgba(247, 201, 139, 0.42);
+      --rose-gold: #f7c98b;
+      --coral-pink: #ff5e8e;
+      --crimson-glow: #e11d62;
+      --mint-match: #2ee59d;
+      --amber-miss: #ffb74d;
+      --text-main: #fff5f8;
+      --text-soft: #d9b8cc;
+      --font-display: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 20% 15%, #3d123a 0%, #1c0821 52%, #0e0412 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+    }
+
+    /* Ambient Floating Hearts & Confetti Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Main App Shell with Persistent Top Bar & Mandatory Bottom Footer */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* =========================================================================
+       2. TOP BAR & SCOREBOARD
+       ========================================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--glass-card);
+      border: 1px solid var(--border-rose);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .heart-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--coral-pink), var(--crimson-glow));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 14px rgba(255, 94, 142, 0.45);
+    }
+
+    .brand-mini-text strong {
+      display: block;
+      font-size: 0.86rem;
+      letter-spacing: 0.4px;
+      color: var(--rose-gold);
+    }
+
+    .brand-mini-text span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-soft);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-rose);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: rgba(255, 94, 142, 0.25);
+    }
+
+    /* Live Score Pill Strip (Shown during game) */
+    .scoreboard-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--glass-card);
+      border: 1px solid var(--border-rose);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .scoreboard-strip.hidden {
+      display: none;
+    }
+
+    .player-score-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .player-score-box.right {
+      text-align: right;
+    }
+
+    .player-score-box .p-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--rose-gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-score-box .p-pts {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .round-pill {
+      background: rgba(255, 94, 142, 0.18);
+      border: 1px solid rgba(255, 94, 142, 0.45);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--rose-gold);
+      letter-spacing: 0.6px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       3. VIEW CONTAINERS & GLASSMORPHISM CARDS
+       ========================================================================= */
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .view-card {
+      background: var(--glass-card);
+      border: 1px solid var(--border-rose);
+      border-radius: 24px;
+      padding: clamp(18px, 4.5vw, 26px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      animation: cardEntrance 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view-card.hidden {
+      display: none;
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 5.5vw, 2.1rem);
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff6e5 0%, #f7c98b 48%, #ff6b9d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .hero-subtitle {
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text-soft);
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+
+    /* Form Inputs & Setup Controls */
+    .section-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      color: var(--rose-gold);
+      margin-bottom: 7px;
+    }
+
+    .names-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-wrap span {
+      font-size: 0.68rem;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-gold);
+      background: rgba(12, 4, 16, 0.65);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .name-input:focus {
+      border-color: var(--coral-pink);
+      box-shadow: 0 0 0 3px rgba(255, 94, 142, 0.25);
+    }
+
+    .swap-btn {
+      margin-top: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-gold);
+      background: rgba(247, 201, 139, 0.14);
+      color: var(--rose-gold);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .swap-btn:active {
+      transform: rotate(180deg) scale(0.92);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      flex: 1 1 auto;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-rose);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-soft);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(255, 94, 142, 0.34), rgba(247, 201, 139, 0.22));
+      border-color: var(--coral-pink);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 94, 142, 0.25);
+    }
+
+    /* Primary & Secondary CTA Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff5e8e 0%, #e11d62 60%, #b8144e 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(225, 29, 98, 0.45);
+      transition: transform 0.14s ease, filter 0.14s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-gold);
+      background: rgba(247, 201, 139, 0.1);
+      color: var(--rose-gold);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:active {
+      background: rgba(247, 201, 139, 0.22);
+    }
+
+    /* =========================================================================
+       4. GAMEPLAY PHASE CARDS (SECRET ANSWER, PASS PHONE, GUESS, REVEAL)
+       ========================================================================= */
+    .privacy-banner {
+      background: linear-gradient(90deg, rgba(255, 94, 142, 0.22), rgba(247, 201, 139, 0.18));
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--rose-gold);
+      text-align: center;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .category-chip {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--coral-pink);
+      background: rgba(255, 94, 142, 0.14);
+      border: 1px solid rgba(255, 94, 142, 0.35);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.22rem, 4.4vw, 1.52rem);
+      font-weight: 700;
+      line-height: 1.32;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border-rose);
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-card:active {
+      transform: scale(0.98);
+    }
+
+    .option-card.selected {
+      background: linear-gradient(135deg, rgba(255, 94, 142, 0.38), rgba(225, 29, 98, 0.28));
+      border-color: var(--coral-pink);
+      box-shadow: 0 0 20px rgba(255, 94, 142, 0.35);
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: rgba(247, 201, 139, 0.16);
+      border: 1px solid var(--border-gold);
+      color: var(--rose-gold);
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Pass-the-Phone Lock Screen */
+    .lock-stage {
+      text-align: center;
+      padding: 16px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lock-pulse {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 94, 142, 0.32), rgba(36, 12, 41, 0.9));
+      border: 2px solid var(--rose-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      box-shadow: 0 0 32px rgba(255, 94, 142, 0.45);
+      animation: pulseHeart 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* Reveal Screen */
+    .reveal-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .reveal-badge.match {
+      background: rgba(46, 229, 157, 0.18);
+      border: 1px solid var(--mint-match);
+      color: var(--mint-match);
+    }
+
+    .reveal-badge.miss {
+      background: rgba(255, 183, 77, 0.18);
+      border: 1px solid var(--amber-miss);
+      color: var(--amber-miss);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .compare-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-rose);
+    }
+
+    .compare-box.matched {
+      border-color: var(--mint-match);
+      background: rgba(46, 229, 157, 0.1);
+    }
+
+    .compare-box .who {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--rose-gold);
+      margin-bottom: 4px;
+    }
+
+    .compare-box .ans {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .reaction-note {
+      text-align: center;
+      font-size: 0.88rem;
+      font-style: italic;
+      color: var(--text-soft);
+      margin-bottom: 16px;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+    }
+
+    /* Final Compatibility Report */
+    .sync-ring {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      background: radial-gradient(circle, rgba(255, 94, 142, 0.26), rgba(18, 7, 20, 0.95));
+      border: 3px solid var(--rose-gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 36px rgba(255, 94, 142, 0.42);
+    }
+
+    .sync-ring strong {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .sync-ring span {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--rose-gold);
+      margin-top: 3px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .bd-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-rose);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .bd-card .bd-title {
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .bd-card .bd-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--rose-gold);
+    }
+
+    .recap-list {
+      max-height: 185px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0 14px;
+      padding-right: 4px;
+    }
+
+    .recap-item {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid var(--amber-miss);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+    }
+
+    .recap-item.ok {
+      border-left-color: var(--mint-match);
+    }
+
+    /* =========================================================================
+       5. CUSTOM QUESTION MODAL
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(8, 3, 10, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass-card-strong);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-rose);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--coral-pink);
+    }
+
+    /* =========================================================================
+       6. MANDATORY PERSISTENT FOOTER ("DOWN THERE")
+       ========================================================================= */
+    .app-footer {
+      text-align: center;
+      padding: 10px 12px;
+      margin-top: 6px;
+      background: rgba(16, 6, 19, 0.82);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--rose-gold);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .app-footer span {
+      color: #fff;
+    }
+
+    /* Toast Feedback */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: rgba(24, 9, 29, 0.96);
+      border: 1px solid var(--rose-gold);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      z-index: 50;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+  <div id="toast">Saved!</div>
+
+  <div class="app-shell">
+    <!-- TOP BAR & LIVE SCOREBOARD -->
+    <header>
+      <div class="top-bar">
+        <div class="brand-mini">
+          <div class="heart-badge">💘</div>
+          <div class="brand-mini-text">
+            <strong id="header-couple-title">Kipkurui &amp; Chelimoo</strong>
+            <span>How Well Do You Know Me?</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="btn-sound" aria-label="Toggle Sound">🔊</button>
+          <button class="icon-btn hidden" id="btn-home" aria-label="Return Home">🏠</button>
+        </div>
+      </div>
+
+      <div id="scoreboard-strip" class="scoreboard-strip hidden">
+        <div class="player-score-box">
+          <span class="p-name" id="sb-p1-name">Kipkurui</span>
+          <span class="p-pts" id="sb-p1-score">0</span>
+        </div>
+        <div class="round-pill" id="sb-round">ROUND 1 / 6</div>
+        <div class="player-score-box right">
+          <span class="p-name" id="sb-p2-name">Chelimoo</span>
+          <span class="p-pts" id="sb-p2-score">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN DYNAMIC STAGE -->
+    <main class="main-stage">
+      <!-- =====================================================================
+           VIEW 1: SETUP SCREEN
+           ===================================================================== -->
+      <section id="view-setup" class="view-card">
+        <h1 class="hero-title">How Well Do You Know Me?</h1>
+        <p class="hero-subtitle">Pass the phone back &amp; forth! One picks a secret truth, the other tries to read their mind.</p>
+
+        <span class="section-label">1. Players (Tap to Edit or Swap Starter)</span>
+        <div class="names-grid">
+          <div class="input-wrap">
+            <span>Goes First</span>
+            <input type="text" id="input-p1" class="name-input" value="Kipkurui" maxlength="18" />
+          </div>
+          <button type="button" class="swap-btn" id="btn-swap-names" title="Swap Who Goes First">⇄</button>
+          <div class="input-wrap">
+            <span>Goes Second</span>
+            <input type="text" id="input-p2" class="name-input" value="Chelimoo" maxlength="18" />
+          </div>
+        </div>
+
+        <span class="section-label">2. Question Vibe</span>
+        <div class="pill-row" id="category-pills">
+          <button type="button" class="pill-btn active" data-cat="all">✨ All Mix</button>
+          <button type="button" class="pill-btn" data-cat="romance">💕 Romance &amp; Dates</button>
+          <button type="button" class="pill-btn" data-cat="fun">😂 Fun &amp; Quirky</button>
+          <button type="button" class="pill-btn" data-cat="daily">☕ Daily Habits</button>
+          <button type="button" class="pill-btn" data-cat="dreams">🌟 Dreams &amp; Future</button>
+        </div>
+
+        <span class="section-label">3. Number of Rounds</span>
+        <div class="pill-row" id="rounds-pills">
+          <button type="button" class="pill-btn active" data-rounds="6">6 Rounds</button>
+          <button type="button" class="pill-btn" data-rounds="10">10 Rounds</button>
+          <button type="button" class="pill-btn" data-rounds="14">14 Rounds</button>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-start-game">💘 Start Couple's Trivia</button>
+        <button type="button" class="btn-secondary" id="btn-open-custom">✍️ + Add Inside-Joke Question (<span id="custom-count">0</span>)</button>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 2: STEP 1 — SECRET ANSWER PHASE (SUBJECT'S TURN)
+           ===================================================================== -->
+      <section id="view-secret" class="view-card hidden">
+        <div class="privacy-banner" id="secret-privacy-banner">
+          👀 No peeking, Chelimoo! Hand the phone to Kipkurui.
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="category-chip" id="secret-category">ROMANCE &amp; DATES</span>
+          <button type="button" class="icon-btn" id="btn-shuffle-q" style="height:32px; font-size:0.74rem;">🔀 Shuffle</button>
+        </div>
+
+        <h2 class="question-text" id="secret-question">What is Kipkurui's ultimate comfort meal?</h2>
+
+        <div class="options-grid" id="secret-options"></div>
+
+        <button type="button" class="btn-primary" id="btn-lock-answer" style="margin-top:16px;" disabled>
+          🔒 Lock Secret Answer
+        </button>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 3: STEP 2 — PASS-THE-PHONE PRIVACY SCREEN
+           ===================================================================== -->
+      <section id="view-pass" class="view-card hidden">
+        <div class="lock-stage">
+          <div class="lock-pulse">🔒</div>
+          <h2 class="hero-title" style="font-size:1.65rem;" id="pass-headline">Answer Locked!</h2>
+          <p class="hero-subtitle" style="margin-bottom:4px;" id="pass-subtext">
+            No peeking! Hand the phone over to <strong>Chelimoo</strong> now.
+          </p>
+          <button type="button" class="btn-primary" id="btn-ready-guess" style="margin-top:8px;">
+            💖 I'm Chelimoo — Ready to Guess!
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 4: STEP 3 — GUESSING PHASE (GUESSER'S TURN)
+           ===================================================================== -->
+      <section id="view-guess" class="view-card hidden">
+        <div class="privacy-banner" id="guess-banner">
+          🤔 Chelimoo's Turn! Read Kipkurui's mind...
+        </div>
+
+        <span class="category-chip" id="guess-category">ROMANCE &amp; DATES</span>
+        <h2 class="question-text" id="guess-question">What did Kipkurui secretly pick?</h2>
+
+        <div class="options-grid" id="guess-options"></div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 5: STEP 4 — DRAMATIC REVEAL & SCORE UPDATE
+           ===================================================================== -->
+      <section id="view-reveal" class="view-card hidden">
+        <div style="text-align:center;">
+          <span class="reveal-badge match" id="reveal-badge">💖 PERFECT MATCH! +1 POINT</span>
+          <h2 class="question-text" style="font-size:1.15rem; margin-bottom:8px;" id="reveal-question">Question text</h2>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-box" id="reveal-box-subject">
+            <div class="who" id="reveal-who-subject">Kipkurui secretly picked:</div>
+            <div class="ans" id="reveal-ans-subject">Answer A</div>
+          </div>
+          <div class="compare-box" id="reveal-box-guesser">
+            <div class="who" id="reveal-who-guesser">Chelimoo guessed:</div>
+            <div class="ans" id="reveal-ans-guesser">Answer A</div>
+          </div>
+        </div>
+
+        <div class="reaction-note" id="reveal-reaction">
+          "Telepathy level: 100%! You two truly share one brain cell."
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-next-round">
+          Next Round ➔
+        </button>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 6: FINAL COMPATIBILITY REPORT
+           ===================================================================== -->
+      <section id="view-final" class="view-card hidden">
+        <div class="sync-ring">
+          <strong id="final-sync-pct">100%</strong>
+          <span>LOVE SYNC</span>
+        </div>
+        <h2 class="hero-title" style="font-size:1.5rem;" id="final-rank-title">Certified Soulmates 💍</h2>
+        <p class="hero-subtitle" style="margin-bottom:8px;" id="final-rank-desc">
+          Kipkurui &amp; Chelimoo know each other inside and out!
+        </p>
+
+        <div class="breakdown-grid">
+          <div class="bd-card">
+            <div class="bd-title" id="bd-p2-label">How well Chelimoo knows Kipkurui</div>
+            <div class="bd-val" id="bd-p2-score">3 / 3</div>
+          </div>
+          <div class="bd-card">
+            <div class="bd-title" id="bd-p1-label">How well Kipkurui knows Chelimoo</div>
+            <div class="bd-val" id="bd-p1-score">3 / 3</div>
+          </div>
+        </div>
+
+        <span class="section-label" style="margin-top:6px;">Round-by-Round Memory Recap</span>
+        <div class="recap-list" id="final-recap-list"></div>
+
+        <button type="button" class="btn-primary" id="btn-rematch">🔄 Play Rematch</button>
+        <button type="button" class="btn-secondary" id="btn-final-setup">⚙️ Change Category / Rounds</button>
+      </section>
+    </main>
+
+    <!-- MANDATORY PERSISTENT FOOTER ("DOWN THERE") -->
+    <footer class="app-footer">
+      Developed by <span>Kipkurui</span> ❤️ Made for <span>Kipkurui &amp; Chelimoo</span>
+    </footer>
+  </div>
+
+  <!-- CUSTOM QUESTION MODAL -->
+  <div id="custom-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 class="hero-title" style="font-size:1.3rem; text-align:left;">✍️ Add Custom Couple Question</h3>
+      <p style="font-size:0.78rem; color:var(--text-soft);">Use <strong>{name}</strong> where the player's name should appear!</p>
+      <input type="text" id="cq-text" class="modal-input" placeholder="e.g., Where did {name} fall in love first?" maxlength="110" />
+      <input type="text" id="cq-opt0" class="modal-input" placeholder="Option A (e.g., ☕ Coffee date)" maxlength="48" />
+      <input type="text" id="cq-opt1" class="modal-input" placeholder="Option B (e.g., 🌙 Late night text)" maxlength="48" />
+      <input type="text" id="cq-opt2" class="modal-input" placeholder="Option C (e.g., 😂 First laugh together)" maxlength="48" />
+      <input type="text" id="cq-opt3" class="modal-input" placeholder="Option D (e.g., 💘 Love at first sight)" maxlength="48" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+        <button type="button" class="btn-secondary" id="btn-cancel-custom" style="margin-top:0;">Cancel</button>
+        <button type="button" class="btn-primary" id="btn-save-custom" style="padding:12px;">Save Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT GAME ENGINE, QUESTION BANK, AUDIO & PARTICLE FX
+       ========================================================================= -->
+  <script>
+    'use strict';
+
+    /**
+     * =========================================================================
+     * 1. BUILT-IN COUPLE'S TRIVIA QUESTION BANK (40 QUESTIONS ACROSS 4 CATEGORIES)
+     * =========================================================================
+     */
+    const QUESTION_BANK = [
+      // ROMANCE & DATES (10)
+      { cat: 'romance', q: "What is {name}'s absolute dream date night?", opts: ["🕯️ Candlelit dinner & stargazing", "🎬 Cozy movie marathon in bed", "🎡 Spontaneous night drive & street food", "🌅 Sunset picnic with music"] },
+      { cat: 'romance', q: "Which love language makes {name} feel most adored?", opts: ["🤗 Warm hugs & holding hands", "💬 Sweet words & appreciation texts", "🎁 Thoughtful surprise gifts", "⏳ Undivided quality time together"] },
+      { cat: 'romance', q: "What kind of good-morning message from their partner melts {name}'s heart?", opts: ["🥰 A sweet voice note", "💌 A long romantic paragraph", "😂 A funny meme to start the day", "☕ 'I'm bringing you breakfast'"] },
+      { cat: 'romance', q: "Where would {name} love to go on a romantic getaway together?", opts: ["🏖️ Tropical white-sand beach resort", "🏔️ Cozy mountain cabin getaway", "🏙️ Luxury city rooftop staycation", "🦁 Scenic safari lodge under the stars"] },
+      { cat: 'romance', q: "What makes {name} blush the fastest?", opts: ["👀 Intense eye contact & a smirk", "🗣️ Being complimented in front of others", "💋 Unexpected forehead or cheek kisses", "🎶 Slow dancing in the living room"] },
+      { cat: 'romance', q: "If {name} could relive one moment with their partner, which would it be?", opts: ["✨ Our very first date", "💋 Our first kiss", "😂 The hardest we've ever laughed together", "🌙 A late-night deep conversation"] },
+      { cat: 'romance', q: "How does {name} like to make up after a silly disagreement?", opts: ["🫂 A long silent hug first", "🍦 Peace-offering snacks or treats", "🗣️ Talking everything out calmly", "😜 Cracking a joke to break the tension"] },
+      { cat: 'romance', q: "What outfit style on their partner drives {name} crazy?", opts: ["👔 Sharp, dressed-up evening elegance", "👕 Oversized hoodie & cozy casual", "🕶️ Effortless streetwear & fresh sneakers", "🏋️ Fitted sporty / gym look"] },
+      { cat: 'romance', q: "What song vibe fits {name}'s ideal slow-dance moment?", opts: ["🎷 Smooth R&B & soul classics", "🎸 Acoustic love ballads", "🌍 Afro-fusion romantic groove", "🎹 Soft piano instrumental"] },
+      { cat: 'romance', q: "What small gesture from their partner means the world to {name}?", opts: ["📱 Checking in during a busy day", "🧥 Giving up their jacket when it's chilly", "🍲 Remembering their exact food order", "💆 Giving an unprompted shoulder massage"] },
+
+      // FUN & QUIRKY (10)
+      { cat: 'fun', q: "If {name} won a free shopping spree with only 60 seconds, where are they sprinting?", opts: ["📱 Tech & gadgets aisle", "👟 Sneakers & fashion boutique", "🍫 Luxury chocolates & snacks", "✈️ Travel & luggage store"] },
+      { cat: 'fun', q: "What is {name}'s secret superpower in this relationship?", opts: ["🕵️ Finding anything that's lost", "😂 Making the other laugh mid-argument", "😴 Falling asleep in under 30 seconds", "🍔 Always knowing what to eat"] },
+      { cat: 'fun', q: "How would {name} survive a zombie apocalypse?", opts: ["🧠 Mastermind planner with a bunker", "🏃 Fastest sprinter—no looking back", "🤝 Befriending the zombies with snacks", "🦸 Heroically protecting their partner"] },
+      { cat: 'fun', q: "Which movie genre will {name} pick 9 times out of 10?", opts: ["💥 High-speed action & thriller", "😂 Feel-good comedy", "💖 Rom-com drama", "👻 Spooky horror (while hiding)"] },
+      { cat: 'fun', q: "What is {name}'s signature dance move when nobody is watching?", opts: ["🕺 Smooth slow-motion groove", "🔥 Full-energy viral TikTok routine", "🤖 Awkwardly iconic robot / dad dance", "🎤 Lip-syncing into a hairbrush mic"] },
+      { cat: 'fun', q: "If {name} had to eat ONLY one craving food for a whole month, what is it?", opts: ["🍗 Crispy spiced chicken & fries", "🍕 Loaded cheesy pizza", "🥩 Sizzling nyama choma / grilled steak", "🍝 Creamy garlic pasta"] },
+      { cat: 'fun', q: "What is {name}'s funniest habit when they are super excited?", opts: ["👏 Clapping or doing a happy wiggle", "🗣️ Talking at 2x speed", "📱 Immediately texting/calling their partner", "😁 Smiling from ear to ear non-stop"] },
+      { cat: 'fun', q: "If {name} could adopt an exotic pet tomorrow, which one?", opts: ["🦁 A loyal mini lion cub", "🐒 A mischievous monkey", "🐼 A sleepy baby panda", "🦅 A majestic falcon"] },
+      { cat: 'fun', q: "What kind of driver / passenger is {name} on a road trip?", opts: ["🎧 Official DJ controlling the playlist", "😴 Asleep 10 minutes onto the highway", "🗺️ Backseat navigator giving directions", "🍿 Chief snack distributor"] },
+      { cat: 'fun', q: "Which reality show would {name} dominate?", opts: ["🏝️ Survivor / Island Challenge", "👨‍🍳 MasterChef Kitchen", "🧠 Trivia & Quiz Showdown", "💃 Dancing With the Stars"] },
+
+      // DAILY HABITS (10)
+      { cat: 'daily', q: "How many alarms does {name} actually need to wake up in the morning?", opts: ["⏰ Just 1—up immediately!", "😴 2 to 3 snoozes max", "🚨 5+ alarms spaced 5 minutes apart", "☀️ Wakes up naturally before the alarm"] },
+      { cat: 'daily', q: "What is {name}'s go-to morning drink?", opts: ["☕ Rich hot coffee / latte", "🍵 Spiced masala tea / chai", "🧃 Fresh cold fruit juice", "💧 Ice-cold water first thing"] },
+      { cat: 'daily', q: "What is {name}'s phone battery percentage usually sitting at?", opts: ["🔋 Always charged above 80%", "⚡ Hovering between 30% and 60%", "🪫 Living dangerously under 15%", "🔌 Permanently plugged into a charger"] },
+      { cat: 'daily', q: "How does {name} unwind after a long, exhausting day?", opts: ["🚿 Long hot shower & comfy pajamas", "📱 Scrolling funny videos in silence", "🗣️ Venting & talking about the whole day", "🎵 Listening to music with eyes closed"] },
+      { cat: 'daily', q: "What is {name}'s ideal Sunday afternoon vibe?", opts: ["🛋️ Pure lazy nap & zero plans", "🧹 Organizing & resetting for the week", "🍔 Brunch out & exploring town", "🎮 Games, hobbies & chill music"] },
+      { cat: 'daily', q: "How fast does {name} reply to text messages?", opts: ["⚡ Instant reply within seconds", "⏱️ Within 15–30 minutes", "🐢 Reads it mentally, replies hours later", "📞 Prefers calling over texting"] },
+      { cat: 'daily', q: "What is {name}'s biggest daily pet peeve?", opts: ["🐌 Slow walkers or bad traffic", "🔊 Loud chewing or background noise", "📶 Slow Wi-Fi / buffering videos", "⏰ People showing up late"] },
+      { cat: 'daily', q: "When it comes to bedtime, what kind of sleeper is {name}?", opts: ["🌯 Blanket burrito hogging the covers", "❄️ Needs a fan or cool breeze all night", "🧸 Cuddles close all night long", "⭐ Spread-eagle taking half the bed"] },
+      { cat: 'daily', q: "What sweet treat can {name} NEVER say no to?", opts: ["🍫 Rich dark or milk chocolate", "🍨 Creamy ice cream / gelato", "🍩 Glazed donuts or warm pastries", "🍓 Fresh sweet fruit bowl"] },
+      { cat: 'daily', q: "How organized is {name}'s workspace or bag?", opts: ["📐 Spotless—everything has a place", "🌪️ Organized chaos (knows where stuff is)", "📦 Minimalist—carries almost nothing", "🎒 Packed for every possible emergency"] },
+
+      // DREAMS & FUTURE (10)
+      { cat: 'dreams', q: "What is {name}'s #1 bucket-list travel destination?", opts: ["🗼 Paris & Italian Riviera", "🏝️ Maldives overwater villa", "🗻 Tokyo & Mount Fuji, Japan", "🏜️ Dubai & desert luxury"] },
+      { cat: 'dreams', q: "What does {name}'s dream future home look like?", opts: ["🏡 Modern glass villa with a pool", "🌿 Peaceful countryside house with a garden", "🏙️ High-rise penthouse with city views", "🌊 Beachfront home waking up to waves"] },
+      { cat: 'dreams', q: "What milestone is {name} most excited to achieve next?", opts: ["🚀 Launching a big business / career leap", "✈️ Taking an international dream trip", "🏠 Moving into a dream home", "💍 Building our ultimate life together"] },
+      { cat: 'dreams', q: "If money were no object, what dream car would {name} park in the driveway?", opts: ["🏎️ Sleek red Ferrari / supercar", "🚙 Luxury Range Rover / G-Wagon", "⚡ Futuristic Porsche Taycan EV", "🖤 Classic vintage muscle car"] },
+      { cat: 'dreams', q: "What new skill or hobby does {name} secretly want to master?", opts: ["🍳 Gourmet chef-level cooking", "📸 Professional photography / filmmaking", "🎸 Playing a musical instrument", "🌍 Speaking a new foreign language"] },
+      { cat: 'dreams', q: "What kind of legacy or impact matters most to {name}?", opts: ["❤️ Being remembered for kindness & love", "🏆 Achieving huge career & financial success", "👨‍👩‍👧‍👦 Raising an amazing, happy family", "🌍 Traveling & experiencing the whole world"] },
+      { cat: 'dreams', q: "How would {name} spend a surprise $100,000 windfall today?", opts: ["📈 Invest & grow it immediately", "✈️ Book a luxury trip for the two of us", "🏠 Put it straight toward dream property", "🎁 Spoil family & partner first"] },
+      { cat: 'dreams', q: "What tradition does {name} want us to keep forever as a couple?", opts: ["🎂 Annual birthday getaway trips", "📅 Weekly no-phones date night", "📸 Taking a photo together every milestone", "🍳 Sunday morning homemade breakfast"] },
+      { cat: 'dreams', q: "In 10 years, where does {name} picture us on a Saturday morning?", opts: ["☕ Sipping coffee on our own sunny patio", "✈️ Exploring a brand-new country", "😂 Laughing in bed with zero rush", "🏃 Out for a morning run or brunch"] },
+      { cat: 'dreams', q: "What is {name}'s ultimate definition of happiness?", opts: ["💕 Peace, love & loyal companionship", "🌟 Freedom to travel & live spontaneously", "🏅 Watching our hard work pay off", "🏡 A warm home full of laughter"] }
+    ];
+
+    const CATEGORY_LABELS = {
+      romance: '💕 Romance & Dates',
+      fun: '😂 Fun & Quirky',
+      daily: '☕ Daily Habits',
+      dreams: '🌟 Dreams & Future',
+      custom: '✍️ Custom Inside Joke'
+    };
+
+    const MATCH_REACTIONS = [
+      "Telepathy level: 100%! You two truly share one brain cell. 💖",
+      "Soulmate alert! That answer didn't even take a second thought. ✨",
+      "Certified power couple! You know each other way too well. 🔥",
+      "Bullseye! Cupid himself is taking notes right now. 💘",
+      "Unstoppable sync! Keep this streak alive! 🌟"
+    ];
+
+    const MISS_REACTIONS = [
+      "Plot twist! Looks like there's still a little mystery left in this romance. 😉",
+      "Close, yet so far! Time for a late-night Q&A date to catch up! ☕",
+      "Ooh, curveball! Nobody saw that secret choice coming. 😂",
+      "Not quite—but hey, keeps things exciting! 💫",
+      "Missed by a heartbeat! Next round is redemption time. 💕"
+    ];
+
+    /**
+     * =========================================================================
+     * 2. PROCEDURAL WEB AUDIO SOUND ENGINE (ZERO EXTERNAL FILES)
+     * =========================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTap() {
+        if (this.muted) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      }
+
+      playLock() {
+        if (this.muted) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [660, 880].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.13, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.17);
+        });
+      }
+
+      playMatch() {
+        if (this.muted) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          gain.gain.setValueAtTime(0.15, now + idx * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.3);
+        });
+      }
+
+      playMiss() {
+        if (this.muted) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [370, 293.66].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.13, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 0.24);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /**
+     * =========================================================================
+     * 3. AMBIENT FLOATING HEARTS & CELEBRATION CONFETTI CANVAS
+     * =========================================================================
+     */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let ambientHearts = [];
+    let burstParticles = [];
+
+    function resizeFxCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    resizeFxCanvas();
+
+    function initAmbientHearts() {
+      ambientHearts = [];
+      const count = Math.min(22, Math.floor(window.innerWidth / 22));
+      for (let i = 0; i < count; i++) {
+        ambientHearts.push({
+          x: Math.random() * fxCanvas.width,
+          y: Math.random() * fxCanvas.height,
+          size: 8 + Math.random() * 12,
+          speedY: 0.25 + Math.random() * 0.45,
+          sway: Math.random() * Math.PI * 2,
+          alpha: 0.08 + Math.random() * 0.14
+        });
+      }
+    }
+    initAmbientHearts();
+
+    function triggerHeartConfetti() {
+      const colors = ['#ff5e8e', '#f7c98b', '#2ee59d', '#ff9ebb', '#ffffff'];
+      const cx = fxCanvas.width * 0.5;
+      const cy = fxCanvas.height * 0.42;
+      for (let i = 0; i < 65; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 7.5;
+        burstParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.5,
+          size: 5 + Math.random() * 7,
+          color: colors[i % colors.length],
+          isHeart: i % 3 === 0,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2,
+          life: 1.0
+        });
+      }
+    }
+
+    function drawMiniHeart(ctx, x, y, size, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size * 0.5;
+      ctx.moveTo(0, s * 0.6);
+      ctx.bezierCurveTo(-s * 1.4, -s * 0.5, -s * 0.7, -s * 1.5, 0, -s * 0.6);
+      ctx.bezierCurveTo(s * 0.7, -s * 1.5, s * 1.4, -s * 0.5, 0, s * 0.6);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderFxLoop() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      // Ambient drifting hearts
+      for (let i = 0; i < ambientHearts.length; i++) {
+        const h = ambientHearts[i];
+        h.y -= h.speedY;
+        h.sway += 0.015;
+        const drawX = h.x + Math.sin(h.sway) * 14;
+        if (h.y < -30) {
+          h.y = fxCanvas.height + 20;
+          h.x = Math.random() * fxCanvas.width;
+        }
+        drawMiniHeart(fxCtx, drawX, h.y, h.size, '#ff7aa8', h.alpha);
+      }
+
+      // Confetti & Heart Burst
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16; // Gravity
+        p.rot += p.vRot;
+        p.life -= 0.015;
+        if (p.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        if (p.isHeart) {
+          drawMiniHeart(fxCtx, p.x, p.y, p.size * 1.5, p.color, p.life);
+        } else {
+          fxCtx.save();
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.globalAlpha = p.life;
+          fxCtx.fillStyle = p.color;
+          fxCtx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6);
+          fxCtx.restore();
+        }
+      }
+
+      requestAnimationFrame(renderFxLoop);
+    }
+    requestAnimationFrame(renderFxLoop);
+
+    /**
+     * =========================================================================
+     * 4. GAME STATE & CONTROLLER
+     * =========================================================================
+     */
+    const Game = {
+      p1Name: 'Kipkurui',
+      p2Name: 'Chelimoo',
+      category: 'all',
+      totalRounds: 6,
+      currentRound: 1,
+      p1Score: 0, // Points Kipkurui earned guessing about Chelimoo
+      p2Score: 0, // Points Chelimoo earned guessing about Kipkurui
+      p1QuestionsGuessed: 0,
+      p2QuestionsGuessed: 0,
+      customQuestions: [],
+      usedIndices: new Set(),
+      activeQuestion: null,
+      secretChoiceIdx: null,
+      guessChoiceIdx: null,
+      history: []
+    };
+
+    const Views = {
+      setup: document.getElementById('view-setup'),
+      secret: document.getElementById('view-secret'),
+      pass: document.getElementById('view-pass'),
+      guess: document.getElementById('view-guess'),
+      reveal: document.getElementById('view-reveal'),
+      final: document.getElementById('view-final')
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function switchView(targetKey) {
+      Object.keys(Views).forEach(k => {
+        Views[k].classList.toggle('hidden', k !== targetKey);
+      });
+      const inGame = targetKey !== 'setup';
+      document.getElementById('scoreboard-strip').classList.toggle('hidden', !inGame);
+      document.getElementById('btn-home').classList.toggle('hidden', !inGame);
+    }
+
+    function syncHeaderNames() {
+      const p1 = document.getElementById('input-p1').value.trim() || 'Kipkurui';
+      const p2 = document.getElementById('input-p2').value.trim() || 'Chelimoo';
+      Game.p1Name = p1;
+      Game.p2Name = p2;
+      document.getElementById('header-couple-title').textContent = `${p1} & ${p2}`;
+      document.getElementById('sb-p1-name').textContent = p1;
+      document.getElementById('sb-p2-name').textContent = p2;
+    }
+
+    function getRolesForRound(roundNum) {
+      // Odd rounds: P1 is Subject, P2 is Guesser. Even rounds: P2 is Subject, P1 is Guesser.
+      const p1IsSubject = (roundNum % 2 === 1);
+      return {
+        subjectName: p1IsSubject ? Game.p1Name : Game.p2Name,
+        guesserName: p1IsSubject ? Game.p2Name : Game.p1Name,
+        guesserIsP1: !p1IsSubject
+      };
+    }
+
+    function pickNextQuestion() {
+      const combined = [
+        ...Game.customQuestions.map((q, idx) => ({ ...q, uid: `c_${idx}` })),
+        ...QUESTION_BANK.map((q, idx) => ({ ...q, uid: `b_${idx}` }))
+      ];
+
+      let pool = combined.filter(item => {
+        if (Game.category !== 'all' && item.cat !== 'custom' && item.cat !== Game.category) return false;
+        return !Game.usedIndices.has(item.uid);
+      });
+
+      if (pool.length === 0) {
+        Game.usedIndices.clear();
+        pool = combined.filter(item => Game.category === 'all' || item.cat === 'custom' || item.cat === Game.category);
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      Game.usedIndices.add(chosen.uid);
+      return chosen;
+    }
+
+    function formatQuestionText(template, subjectName) {
+      return template.replace(/\{name\}/g, subjectName);
+    }
+
+    function updateScoreboard() {
+      document.getElementById('sb-p1-score').textContent = Game.p1Score;
+      document.getElementById('sb-p2-score').textContent = Game.p2Score;
+      document.getElementById('sb-round').textContent = `ROUND ${Game.currentRound} / ${Game.totalRounds}`;
+    }
+
+    /**
+     * =========================================================================
+     * 5. ROUND FLOW HANDLERS
+     * =========================================================================
+     */
+    function startSecretPhase(shuffleOnly = false) {
+      const roles = getRolesForRound(Game.currentRound);
+      if (!shuffleOnly || !Game.activeQuestion) {
+        Game.activeQuestion = pickNextQuestion();
+      } else {
+        Game.activeQuestion = pickNextQuestion();
+      }
+
+      Game.secretChoiceIdx = null;
+      Game.guessChoiceIdx = null;
+      updateScoreboard();
+
+      document.getElementById('secret-privacy-banner').innerHTML =
+        `👀 No peeking, <strong>${roles.guesserName}</strong>! Hand the phone to <strong>${roles.subjectName}</strong>.`;
+      document.getElementById('secret-category').textContent =
+        CATEGORY_LABELS[Game.activeQuestion.cat] || '✨ Couple Mix';
+      document.getElementById('secret-question').textContent =
+        formatQuestionText(Game.activeQuestion.q, roles.subjectName);
+
+      const lockBtn = document.getElementById('btn-lock-answer');
+      lockBtn.disabled = true;
+      lockBtn.style.opacity = '0.5';
+
+      const container = document.getElementById('secret-options');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      Game.activeQuestion.opts.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card';
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => {
+          sfx.playTap();
+          Game.secretChoiceIdx = idx;
+          container.querySelectorAll('.option-card').forEach(el => el.classList.remove('selected'));
+          btn.classList.add('selected');
+          lockBtn.disabled = false;
+          lockBtn.style.opacity = '1';
+        });
+        container.appendChild(btn);
+      });
+
+      switchView('secret');
+    }
+
+    function lockSecretAndPass() {
+      if (Game.secretChoiceIdx === null) return;
+      sfx.playLock();
+      const roles = getRolesForRound(Game.currentRound);
+
+      document.getElementById('pass-headline').textContent = `${roles.subjectName}'s Answer Locked!`;
+      document.getElementById('pass-subtext').innerHTML =
+        `No peeking! Pass the phone to <strong>${roles.guesserName}</strong> now.`;
+      document.getElementById('btn-ready-guess').textContent =
+        `💖 I'm ${roles.guesserName} — Ready to Guess!`;
+
+      switchView('pass');
+    }
+
+    function startGuessPhase() {
+      sfx.playTap();
+      const roles = getRolesForRound(Game.currentRound);
+
+      document.getElementById('guess-banner').innerHTML =
+        `🤔 <strong>${roles.guesserName}'s</strong> Turn! What did <strong>${roles.subjectName}</strong> pick?`;
+      document.getElementById('guess-category').textContent =
+        CATEGORY_LABELS[Game.activeQuestion.cat] || '✨ Couple Mix';
+      document.getElementById('guess-question').textContent =
+        formatQuestionText(Game.activeQuestion.q, roles.subjectName);
+
+      const container = document.getElementById('guess-options');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      Game.activeQuestion.opts.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card';
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => {
+          Game.guessChoiceIdx = idx;
+          showRevealPhase();
+        });
+        container.appendChild(btn);
+      });
+
+      switchView('guess');
+    }
+
+    function showRevealPhase() {
+      const roles = getRolesForRound(Game.currentRound);
+      const isMatch = (Game.secretChoiceIdx === Game.guessChoiceIdx);
+      const formattedQ = formatQuestionText(Game.activeQuestion.q, roles.subjectName);
+      const subjectAns = Game.activeQuestion.opts[Game.secretChoiceIdx];
+      const guesserAns = Game.activeQuestion.opts[Game.guessChoiceIdx];
+
+      if (roles.guesserIsP1) {
+        Game.p1QuestionsGuessed += 1;
+        if (isMatch) Game.p1Score += 1;
+      } else {
+        Game.p2QuestionsGuessed += 1;
+        if (isMatch) Game.p2Score += 1;
+      }
+      updateScoreboard();
+
+      Game.history.push({
+        round: Game.currentRound,
+        question: formattedQ,
+        subjectName: roles.subjectName,
+        guesserName: roles.guesserName,
+        subjectAns,
+        guesserAns,
+        isMatch
+      });
+
+      const badge = document.getElementById('reveal-badge');
+      const boxSub = document.getElementById('reveal-box-subject');
+      const boxGuess = document.getElementById('reveal-box-guesser');
+
+      if (isMatch) {
+        sfx.playMatch();
+        triggerHeartConfetti();
+        badge.className = 'reveal-badge match';
+        badge.textContent = `💖 PERFECT MATCH! +1 TO ${roles.guesserName.toUpperCase()}`;
+        boxSub.classList.add('matched');
+        boxGuess.classList.add('matched');
+        document.getElementById('reveal-reaction').textContent =
+          `"${MATCH_REACTIONS[Math.floor(Math.random() * MATCH_REACTIONS.length)]}"`;
+      } else {
+        sfx.playMiss();
+        badge.className = 'reveal-badge miss';
+        badge.textContent = '💫 SO CLOSE! NO POINT THIS ROUND';
+        boxSub.classList.remove('matched');
+        boxGuess.classList.remove('matched');
+        document.getElementById('reveal-reaction').textContent =
+          `"${MISS_REACTIONS[Math.floor(Math.random() * MISS_REACTIONS.length)]}"`;
+      }
+
+      document.getElementById('reveal-question').textContent = formattedQ;
+      document.getElementById('reveal-who-subject').textContent = `${roles.subjectName} secretly picked:`;
+      document.getElementById('reveal-ans-subject').textContent = subjectAns;
+      document.getElementById('reveal-who-guesser').textContent = `${roles.guesserName} guessed:`;
+      document.getElementById('reveal-ans-guesser').textContent = guesserAns;
+
+      const nextBtn = document.getElementById('btn-next-round');
+      nextBtn.textContent = (Game.currentRound >= Game.totalRounds)
+        ? '🏆 See Final Love Sync Report'
+        : `Next Round (${roles.guesserName}'s Secret Turn) ➔`;
+
+      switchView('reveal');
+    }
+
+    function showFinalReport() {
+      sfx.playMatch();
+      triggerHeartConfetti();
+
+      const totalMatches = Game.p1Score + Game.p2Score;
+      const syncPct = Math.round((totalMatches / Game.totalRounds) * 100);
+
+      document.getElementById('final-sync-pct').textContent = `${syncPct}%`;
+
+      let rankTitle = 'Cute Sparks ✨';
+      let rankDesc = `${Game.p1Name} & ${Game.p2Name} have plenty of fun stories left to discover!`;
+      if (syncPct >= 85) {
+        rankTitle = 'Certified Soulmates 💍';
+        rankDesc = `${Game.p1Name} & ${Game.p2Name} are practically reading each other's minds!`;
+      } else if (syncPct >= 65) {
+        rankTitle = 'Power Couple 🔥';
+        rankDesc = `${Game.p1Name} & ${Game.p2Name} know each other's hearts inside and out!`;
+      } else if (syncPct >= 45) {
+        rankTitle = 'Sweethearts in Sync 💕';
+        rankDesc = `Great chemistry between ${Game.p1Name} & ${Game.p2Name}—and room for even more date nights!`;
+      }
+
+      document.getElementById('final-rank-title').textContent = rankTitle;
+      document.getElementById('final-rank-desc').textContent = rankDesc;
+
+      document.getElementById('bd-p2-label').textContent = `How well ${Game.p2Name} knows ${Game.p1Name}`;
+      document.getElementById('bd-p2-score').textContent = `${Game.p2Score} / ${Game.p2QuestionsGuessed}`;
+
+      document.getElementById('bd-p1-label').textContent = `How well ${Game.p1Name} knows ${Game.p2Name}`;
+      document.getElementById('bd-p1-score').textContent = `${Game.p1Score} / ${Game.p1QuestionsGuessed}`;
+
+      const recapList = document.getElementById('final-recap-list');
+      recapList.innerHTML = '';
+      Game.history.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'recap-item' + (item.isMatch ? ' ok' : '');
+        div.innerHTML = `
+          <div style="font-weight:800; color:#fff; margin-bottom:2px;">
+            ${item.isMatch ? '✅' : '❌'} R${item.round}: ${item.question}
+          </div>
+          <div style="color:var(--text-soft);">
+            ${item.subjectName}: <strong style="color:var(--rose-gold);">${item.subjectAns}</strong> |
+            ${item.guesserName}: <strong>${item.guesserAns}</strong>
+          </div>
+        `;
+        recapList.appendChild(div);
+      });
+
+      switchView('final');
+    }
+
+    function launchNewMatch() {
+      sfx.playTap();
+      syncHeaderNames();
+      Game.currentRound = 1;
+      Game.p1Score = 0;
+      Game.p2Score = 0;
+      Game.p1QuestionsGuessed = 0;
+      Game.p2QuestionsGuessed = 0;
+      Game.history = [];
+      startSecretPhase(false);
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI EVENT BINDINGS
+     * =========================================================================
+     */
+    document.getElementById('input-p1').addEventListener('input', syncHeaderNames);
+    document.getElementById('input-p2').addEventListener('input', syncHeaderNames);
+
+    document.getElementById('btn-swap-names').addEventListener('click', () => {
+      sfx.playTap();
+      const i1 = document.getElementById('input-p1');
+      const i2 = document.getElementById('input-p2');
+      const temp = i1.value;
+      i1.value = i2.value;
+      i2.value = temp;
+      syncHeaderNames();
+      showToast(`${Game.p1Name} will go first!`);
+    });
+
+    document.querySelectorAll('#category-pills .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.playTap();
+        document.querySelectorAll('#category-pills .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        Game.category = btn.dataset.cat;
+      });
+    });
+
+    document.querySelectorAll('#rounds-pills .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.playTap();
+        document.querySelectorAll('#rounds-pills .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        Game.totalRounds = parseInt(btn.dataset.rounds, 10);
+      });
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', launchNewMatch);
+    document.getElementById('btn-rematch').addEventListener('click', launchNewMatch);
+
+    document.getElementById('btn-shuffle-q').addEventListener('click', () => {
+      sfx.playTap();
+      startSecretPhase(true);
+    });
+
+    document.getElementById('btn-lock-answer').addEventListener('click', lockSecretAndPass);
+    document.getElementById('btn-ready-guess').addEventListener('click', startGuessPhase);
+
+    document.getElementById('btn-next-round').addEventListener('click', () => {
+      sfx.playTap();
+      if (Game.currentRound >= Game.totalRounds) {
+        showFinalReport();
+      } else {
+        Game.currentRound += 1;
+        startSecretPhase(false);
+      }
+    });
+
+    document.getElementById('btn-home').addEventListener('click', () => {
+      sfx.playTap();
+      switchView('setup');
+    });
+
+    document.getElementById('btn-final-setup').addEventListener('click', () => {
+      sfx.playTap();
+      switchView('setup');
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('btn-sound').textContent = sfx.muted ? '🔇' : '🔊';
+      if (!sfx.muted) sfx.playTap();
+      showToast(sfx.muted ? 'Sound Muted' : 'Sound On');
+    });
+
+    // Custom Question Modal Wiring
+    const customModal = document.getElementById('custom-modal');
+    document.getElementById('btn-open-custom').addEventListener('click', () => {
+      sfx.playTap();
+      customModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-cancel-custom').addEventListener('click', () => {
+      sfx.playTap();
+      customModal.classList.add('hidden');
+    });
+
+    document.getElementById('btn-save-custom').addEventListener('click', () => {
+      const qText = document.getElementById('cq-text').value.trim();
+      const opts = [
+        document.getElementById('cq-opt0').value.trim(),
+        document.getElementById('cq-opt1').value.trim(),
+        document.getElementById('cq-opt2').value.trim(),
+        document.getElementById('cq-opt3').value.trim()
+      ];
+      if (!qText || opts.some(o => !o)) {
+        showToast('Please fill in the question & all 4 options!');
+        return;
+      }
+      sfx.playMatch();
+      Game.customQuestions.push({ cat: 'custom', q: qText, opts });
+      document.getElementById('custom-count').textContent = Game.customQuestions.length;
+      ['cq-text', 'cq-opt0', 'cq-opt1', 'cq-opt2', 'cq-opt3'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      customModal.classList.add('hidden');
+      showToast('Custom question added to your deck! 💖');
+    });
+  </script>
+</body>
+</html>
